@@ -204,10 +204,6 @@ footer .contact a{padding:10px 16px;border:1px solid var(--line);border-radius:2
         <div id="dist" role="status"></div>
         <p class="note" id="info" style="margin-top:6px"></p>
       </div>
-      <div id="whenBox" hidden>
-        <label for="when" data-t="whenL"></label>
-        <select id="when"></select>
-      </div>
 
       <div class="err" id="err" role="alert"></div>
       <div class="row">
@@ -356,8 +352,8 @@ const UI = {
     name: "التركستاني للبخاري", tagline: "المجمعة · طريق الملك فهد · الأسعار شاملة القيمة المضافة",
     cur: "ر.س", search: "ابحث عن صنف…", noResults: "ما لقينا صنف بهذا الاسم.",
     review: "مراجعة الطلب", reviewBtn: (n, tot) => `مراجعة الطلب (${n}) · ${tot}`,
-    upTitle: "أكمل وجبتك 😋", popular: "⭐ الأكثر طلبًا", addBtn: "+ أضف", orderNo: n => `رقم طلبك #${n}`, schedLbl: "موعد طلبك",
-    whenL: "⏰ المطعم مغلق الآن، متى تبي طلبك؟", whenOpen: o => `أول ما نفتح (${o})`, sub: "مجموع الأصناف", fee: "رسوم التوصيل", total: "الإجمالي",
+    upTitle: "أكمل وجبتك 😋", popular: "⭐ الأكثر طلبًا", addBtn: "+ أضف", orderNo: n => `رقم طلبك #${n}`,
+    sub: "مجموع الأصناف", fee: "رسوم التوصيل", total: "الإجمالي",
     kind: "طريقة الاستلام", deliv: "توصيل", pickup: "استلام من المطعم",
     nameL: "الاسم", phoneL: "رقم الجوال", addrL: "العنوان (الحي والشارع وأقرب معلم)",
     locBtn: "📍 تحديد موقعي لحساب رسوم التوصيل (مطلوب)",
@@ -369,7 +365,7 @@ const UI = {
     booth: n => `جلسة رقم ${n}`, callStaff: "🔔 نداء موظف", callBill: "🧾 طلب الحساب", callWater: "💧 ماء وأغراض", wait: s => `انتظر ${s} ثانية`,
     boothHint: "اضغط الزر وسيأتيك الموظف فورًا. لطلب أكل اختر من القائمة بالأسفل.", boothDoneP: "اضغط «إرسال» داخل واتساب لإتمام الطلب، وسيصلك الموظف.",
     call: "📞 اتصل بنا", map: "📍 موقعنا", footer: "الدفع كاش عند الاستلام · يتم تأكيد الطلب عبر واتساب",
-    openNow: (c, f) => `🟢 مفتوح الآن حتى ${c} · توصيل من ${f}`, closedNow: o => `🔴 مغلق الآن · اطلب مسبقًا ونجهّزه لك من ${o}`,
+    openNow: (c, f) => `🟢 مفتوح الآن حتى ${c} · توصيل من ${f}`, closedNow: o => `🔴 مغلق الآن · نستقبل الطلبات من ${o}`,
     delivInfo: s => `التوصيل: ${s}`, tier: (m, f) => `حتى ${m} كم ${f}`, beyond: m => `ولا يتوفر أكثر من ${m} كم`,
     minOrder: m => `الحد الأدنى لطلب التوصيل ${m}`,
     eName: "اكتب اسمك.", ePhone: "رقم الجوال غير صحيح (مثال: 0501234567).",
@@ -385,8 +381,8 @@ const UI = {
     name: "Al-Turkestani Bukhari", tagline: "Al-Majma'ah · King Fahd Rd · Prices include VAT",
     cur: "SAR", search: "Search the menu…", noResults: "No items match your search.",
     review: "Review order", reviewBtn: (n, tot) => `Review order (${n}) · ${tot}`,
-    upTitle: "Complete your meal 😋", popular: "⭐ Most ordered", addBtn: "+ Add", orderNo: n => `Your order #${n}`, schedLbl: "Your order time",
-    whenL: "⏰ We're closed now. When do you want your order?", whenOpen: o => `As soon as we open (${o})`, sub: "Items total", fee: "Delivery fee", total: "Total",
+    upTitle: "Complete your meal 😋", popular: "⭐ Most ordered", addBtn: "+ Add", orderNo: n => `Your order #${n}`,
+    sub: "Items total", fee: "Delivery fee", total: "Total",
     kind: "How do you want it?", deliv: "Delivery", pickup: "Pick up",
     nameL: "Name", phoneL: "Mobile number", addrL: "Address (district, street, nearest landmark)",
     locBtn: "📍 Share my location to calculate delivery (required)",
@@ -398,7 +394,7 @@ const UI = {
     booth: n => `Booth ${n}`, callStaff: "🔔 Call staff", callBill: "🧾 Ask for the bill", callWater: "💧 Water & items", wait: s => `Wait ${s}s`,
     boothHint: "Tap a button and a staff member will come right away. To order food, pick from the menu below.", boothDoneP: "Press “Send” inside WhatsApp to place the order and a staff member will bring it.",
     call: "📞 Call us", map: "📍 Our location", footer: "Cash on delivery · Order is confirmed via WhatsApp",
-    openNow: (c, f) => `🟢 Open now until ${c} · delivery from ${f}`, closedNow: o => `🔴 Closed now · pre-order and we'll prepare it from ${o}`,
+    openNow: (c, f) => `🟢 Open now until ${c} · delivery from ${f}`, closedNow: o => `🔴 Closed now · we take orders from ${o}`,
     delivInfo: s => `Delivery: ${s}`, tier: (m, f) => `up to ${m} km ${f}`, beyond: m => `not available beyond ${m} km`,
     minOrder: m => `Minimum delivery order ${m}`,
     eName: "Please enter your name.", ePhone: "Invalid mobile number (e.g. 0501234567).",
@@ -450,16 +446,12 @@ const nowMin = () => {
   return (+p.find(x => x.type === "hour").value % 24) * 60 + +p.find(x => x.type === "minute").value;
 };
 const fmtT = (s, l = lang) => { let [h, m] = s.split(":").map(Number); const pm = h >= 12; h = h % 12 || 12; return `${h}:${String(m).padStart(2, "0")} ${l === "ar" ? (pm ? "م" : "ص") : (pm ? "PM" : "AM")}`; };
-const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-// أوقات الطلب المسبق عند الإغلاق: وقت الفتح ثم كل نصف ساعة لمدة 3 ساعات
-const slots = () => HOURS ? Array.from({ length: 7 }, (_, i) => hhmm(hm(HOURS.open) + i * 30)) : [];
 function buildMessage(c, f) { // الرسالة دائمًا بالعربية للمطعم والمندوب
   const lines = Object.values(c).filter(i => i.q).map(i => `${i.q} × ${i.name} = ${fmtAr(i.price * i.q)}`);
   const booth = f.kind === "جلسة", del = f.kind === "توصيل", sub = total(c), fee = del ? f.fee : 0, disc = f.disc || 0;
   return [
     `طلب جديد #${f.id}`,
     booth ? `النوع: جلسة عائلية رقم ${f.table}` : `النوع: ${f.kind}`,
-    f.when ? `⏰ طلب مسبق، الموعد: ${fmtT(f.when, "ar")}` : null,
     booth ? null : `الاسم: ${f.name}`,
     booth ? null : `الجوال: ${f.phone}`,
     del && f.addr ? `العنوان: ${f.addr}` : null,
@@ -481,7 +473,7 @@ async function drawReceipt(c, f) {
   const booth = f.kind === "جلسة", del = f.kind === "توصيل";
   const items = Object.values(c).filter(i => i.q), sub = total(c), fee = del ? f.fee : 0, disc = f.disc || 0;
   const time = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" }).format(new Date());
-  const info = f.bill ? [["الدفع", f.pay === "card" ? "💳 شبكة (أحضروا الجهاز)" : "💵 كاش"], f.pay === "cash" && f.cash ? ["مع الزبون", fmtAr(f.cash)] : null, f.pay === "cash" && f.cash ? ["الصرف المطلوب", fmtAr(f.change)] : null].filter(Boolean) : booth ? [] : [f.when ? ["⏰ طلب مسبق", fmtT(f.when, "ar")] : null, ["الاسم", f.name], ["الجوال", f.phone], del && f.addr ? ["العنوان", f.addr] : null, del ? ["المسافة", `${f.km} كم ${f.road ? "على الطريق" : "تقديرية"}`] : null].filter(Boolean);
+  const info = f.bill ? [["الدفع", f.pay === "card" ? "💳 شبكة (أحضروا الجهاز)" : "💵 كاش"], f.pay === "cash" && f.cash ? ["مع الزبون", fmtAr(f.cash)] : null, f.pay === "cash" && f.cash ? ["الصرف المطلوب", fmtAr(f.change)] : null].filter(Boolean) : booth ? [] : [["الاسم", f.name], ["الجوال", f.phone], del && f.addr ? ["العنوان", f.addr] : null, del ? ["المسافة", `${f.km} كم ${f.road ? "على الطريق" : "تقديرية"}`] : null].filter(Boolean);
   const sums = [["مجموع الأصناف", fmtAr(sub)], disc ? [`خصم أول طلب (${FIRST_ORDER_PCT}%)`, "-" + fmtAr(disc)] : null, del ? ["رسوم التوصيل", fmtAr(fee)] : null].filter(Boolean);
   if (sums.length === 1) sums.length = 0; // لا نكرر المجموع إذا هو نفس الإجمالي
   const W = 720, P = 40, ROW = 54, H = 300 + info.length * 42 + items.length * ROW + sums.length * 44 + 190;
@@ -531,7 +523,7 @@ async function sendReceipt(c, f) {
   if (!TG_TOKEN) return false;
   try {
     const sub = total(c) - (f.disc || 0) + (f.kind === "توصيل" ? f.fee : 0);
-    const cap = f.bill ? `🧾 جلسة ${f.table} · الحساب · ` + (f.pay === "card" ? "شبكة 💳 أحضر الجهاز" : `كاش 💵 جهّز صرف ${fmtAr(f.change || 0)}`) : (f.kind === "جلسة" ? `🍽️ جلسة ${f.table} · طلب جديد` : f.kind === "توصيل" ? `🛵 توصيل · ${f.name}` : `🛍️ استلام · ${f.name}`) + (f.bill ? "" : ` · ${fmtAr(sub)}`) + (f.when ? `\n⏰ طلب مسبق: ${fmtT(f.when, "ar")}` : "") +
+    const cap = f.bill ? `🧾 جلسة ${f.table} · الحساب · ` + (f.pay === "card" ? "شبكة 💳 أحضر الجهاز" : `كاش 💵 جهّز صرف ${fmtAr(f.change || 0)}`) : (f.kind === "جلسة" ? `🍽️ جلسة ${f.table} · طلب جديد` : f.kind === "توصيل" ? `🛵 توصيل · ${f.name}` : `🛍️ استلام · ${f.name}`) + (f.bill ? "" : ` · ${fmtAr(sub)}`) +
       (f.kind === "توصيل" ? `\nhttps://maps.google.com/?q=${f.lat},${f.lng}` : "");
     const fd = new FormData(); fd.append("chat_id", TG_CHAT); fd.append("caption", cap); fd.append("photo", await drawReceipt(c, f), "order.png");
     return (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, { method: "POST", body: fd })).ok;
@@ -672,10 +664,7 @@ function renderTop() {
   const open = openAt(HOURS, nowMin());
   st.hidden = false; st.className = open ? "open" : "closed";
   st.textContent = open ? t("openNow")(fmtT(HOURS.close), fmt(TIERS[0][1])) : t("closedNow")(fmtT(HOURS.open));
-  // مغلق: بدل منع الطلب نعرض اختيار موعد الطلب المسبق
-  const wb = $("whenBox"), w = $("when");
-  wb.hidden = open;
-  if (!open && w.dataset.l !== lang) { w.dataset.l = lang; w.innerHTML = slots().map((s, i) => `<option value="${s}">${i ? fmtT(s) : t("whenOpen")(fmtT(s))}</option>`).join(""); }
+  $("send").disabled = !open; if (!open) $("err").textContent = t("eClosed");
 }
 
 // ===== اللغة =====
@@ -826,7 +815,7 @@ document.querySelectorAll('input[name=kind]').forEach(r => r.onchange = () => { 
 $("open").onclick = () => {
   const c = TABLE ? null : store.get("ord_cust"); if (c) { $("nm").value = c.name || ""; $("ph").value = c.phone || ""; $("ad").value = c.addr || ""; }
   $("formBody").hidden = false; $("done").hidden = true;
-  renderLines(); renderTotals(); renderTop(); $("err").textContent = ""; $("dlg").showModal(); track("open-review");
+  renderLines(); renderTotals(); $("err").textContent = ""; renderTop(); $("dlg").showModal(); track("open-review");
 };
 $("back").onclick = () => $("dlg").close();
 $("again").onclick = () => { for (const k in cart) delete cart[k]; saveCart(); renderMenu(); refresh(); $("dlg").close(); window.scrollTo(0, 0); };
@@ -859,7 +848,7 @@ $("send").onclick = () => {
   const f = { kind: kind(), src: SRC, name: $("nm").value.trim(), phone: $("ph").value.trim().replace(/[\s-]/g, ""), addr: $("ad").value.trim(), id: String(Date.now()).slice(-4) };
   if (TABLE) { f.kind = "جلسة"; f.table = TABLE; f.disc = 0; }
   else {
-    if (!openAt(HOURS, nowMin())) f.when = $("when").value; // مغلق: طلب مسبق بالموعد المختار
+    if (!openAt(HOURS, nowMin())) return $("err").textContent = t("eClosed");
     if (!f.name) return $("err").textContent = t("eName");
     if (!/^(05\d{8}|9665\d{8})$/.test(f.phone)) return $("err").textContent = t("ePhone");
     if (f.kind === "توصيل") {
@@ -875,7 +864,7 @@ $("send").onclick = () => {
   if (!TABLE) store.set("ord_last", { t: Date.now(), items: Object.values(cart).map(i => ({ name: i.name, q: i.q })) });
   $("wa").href = lastUrl; $("formBody").hidden = true; $("done").hidden = false;
   $("oid").textContent = t("orderNo")(f.id);
-  const e1 = ETA[f.kind], eta = TABLE ? "" : f.when ? t("schedLbl") + ": " + fmtT(f.when) : e1 ? (f.kind === "توصيل" ? t("etaLbl") : L("جاهز للاستلام خلال", "Ready for pickup in")) + ": " + (e1[lang] || e1.ar) : "";
+  const e1 = ETA[f.kind], eta = TABLE ? "" : e1 ? (f.kind === "توصيل" ? t("etaLbl") : L("جاهز للاستلام خلال", "Ready for pickup in")) + ": " + (e1[lang] || e1.ar) : "";
   $("eta").hidden = !eta; $("eta").textContent = "⏱️ " + eta; $("dcall").hidden = !!TABLE;
   $("rev").hidden = TABLE || !REVIEW_URL; if (REVIEW_URL) $("rev").href = REVIEW_URL;
   track("send-order");
@@ -908,7 +897,6 @@ if (location.hash === "#test") {
   console.assert(discountFor(100, true) === (FIRST_ORDER_PCT ? FIRST_ORDER_PCT : 0) && discountFor(100, false) === 0, "disc");
   const m2 = buildMessage({ a: { name: "رز بخاري", price: 10, q: 2 } }, { id: "1", kind: "استلام من المطعم", name: "س", phone: "0500000000", disc: 2 });
   console.assert(m2.includes("-2 ر.س") && m2.includes("الإجمالي: 18 ر.س"), "disc msg");
-  console.assert(buildMessage({ a: { name: "رز", price: 8, q: 1 } }, { id: "1", kind: "استلام من المطعم", name: "س", phone: "0500000000", when: "10:30" }).includes("الموعد: 10:30 ص") && slots()[0] === "10:30" && slots()[6] === "13:30", "schedule");
   console.assert(POPULAR.every(n => ITEM[n]) && Object.keys(DESC).every(n => ITEM[n]), "popular/desc names");
   const missing = MENU.flatMap(([, , it]) => it.map(([n]) => n)).filter(n => !EN[n]); console.assert(!missing.length, "EN missing: " + missing);
   console.log("self-check done");
