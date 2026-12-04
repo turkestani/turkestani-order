@@ -37,7 +37,6 @@ header{padding:16px 16px 8px;text-align:center;position:relative}
 #lang{position:absolute;inset-block-start:12px;inset-inline-end:12px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font-size:14px}
 h1{margin:0;font-size:22px}
 header p{margin:4px 0 0;color:var(--mut);font-size:14px}
-#info{margin:8px auto 0;max-width:640px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}
 #status{margin:8px auto 0;max-width:640px;padding:8px 12px;border-radius:10px;font-weight:600;font-size:14px}
 #status.open{background:rgba(31,122,61,.15);color:var(--ok)}
 #status.closed{background:rgba(192,57,43,.15);color:var(--bad)}
@@ -73,7 +72,26 @@ h2{font-size:18px;margin:22px 0 8px}
 #billDlg .err{color:var(--bad);font-weight:600;min-height:1.2em}
 #announce{margin:8px auto 0;max-width:640px;padding:8px 12px;border-radius:10px;background:rgba(156,47,26,.12);border:1px solid var(--brand);font-size:14px;font-weight:600}
 #reorder{display:block;margin:8px auto 0;max-width:640px;width:100%;padding:10px 12px;border:1px solid var(--brand);border-radius:10px;background:none;color:var(--ink);font-size:15px}
-.item .d{color:var(--mut);font-size:13px;margin-top:2px}
+.item .d{color:var(--mut);font-size:13px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item img:not(.ph),.pc img{cursor:zoom-in}
+nav a.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+#pop{scroll-margin-top:120px}
+#pop .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#fff}
+.pc .b{padding:8px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pc .nn{font-weight:600;font-size:15px;line-height:1.3}
+.pc .r{display:flex;justify-content:space-between;align-items:center;margin-top:auto;color:var(--mut);font-size:14px}
+.pc button{padding:6px 14px;border:0;border-radius:20px;background:var(--brand);color:var(--brand-ink);font-weight:600}
+#zoom{padding:0;overflow:hidden;width:min(440px,94vw)}
+#zoom img{width:100%;display:block;background:#fff}
+#zoom p{margin:0;padding:10px 14px;font-weight:600;text-align:center}
+.up{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.up button{flex:none;width:100px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.3}
+.up img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#fff}
+.up b{color:var(--brand)}
+#oid{font-size:22px;font-weight:800;text-align:center;margin:4px 0 8px}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
 .item.sold{opacity:.55}
 .item .soldtag{color:var(--bad);font-size:13px;font-weight:600}
 #install{display:inline-block;margin-top:8px;padding:8px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font-size:14px}
@@ -123,7 +141,7 @@ footer .contact a{padding:10px 16px;border:1px solid var(--line);border-radius:2
 <body>
 <header>
   <button id="lang" type="button">EN</button>
-  <img src="logo.png" alt="" width="96" height="96" style="border-radius:16px;background:#fff">
+  <img src="logo.png" alt="" width="72" height="72" style="border-radius:14px;background:#fff">
   <h1 data-t="name"></h1>
   <p data-t="tagline"></p>
   <div id="booth" hidden>
@@ -138,7 +156,6 @@ footer .contact a{padding:10px 16px;border:1px solid var(--line);border-radius:2
   <dialog id="billDlg"></dialog>
   <div id="announce" hidden></div>
   <div id="status" hidden></div>
-  <div id="info"></div>
   <button id="reorder" type="button" hidden></button>
 </header>
 <div id="top">
@@ -156,13 +173,14 @@ footer .contact a{padding:10px 16px;border:1px solid var(--line);border-radius:2
   <button id="install" type="button" hidden data-t="install"></button>
 </footer>
 <div id="bar"><button id="open"></button></div>
+<dialog id="zoom"><img alt=""><p></p></dialog>
 
 <dialog id="dlg">
   <form method="dialog" id="form" novalidate>
     <div id="formBody">
       <h2 style="margin-top:0" data-t="review"></h2>
       <div id="lines"></div>
-      <div id="upBox"><p class="note" data-t="upTitle"></p><div class="chips" id="chips"></div></div>
+      <div id="upBox"><p class="note" data-t="upTitle"></p><div class="up" id="chips"></div></div>
       <div class="line"><span data-t="sub"></span><span id="sub"></span></div>
       <div class="line" id="discLine" hidden><span data-t="disc"></span><span id="disc"></span></div>
       <div class="line" id="feeLine"><span data-t="fee"></span><span id="fee"></span></div>
@@ -184,6 +202,11 @@ footer .contact a{padding:10px 16px;border:1px solid var(--line);border-radius:2
         <textarea id="ad" rows="2"></textarea>
         <button type="button" class="loc" id="loc" data-t="locBtn"></button>
         <div id="dist" role="status"></div>
+        <p class="note" id="info" style="margin-top:6px"></p>
+      </div>
+      <div id="whenBox" hidden>
+        <label for="when" data-t="whenL"></label>
+        <select id="when"></select>
       </div>
 
       <div class="err" id="err" role="alert"></div>
@@ -194,9 +217,11 @@ footer .contact a{padding:10px 16px;border:1px solid var(--line);border-radius:2
     </div>
     <div id="done" hidden>
       <h2 style="margin-top:0" data-t="doneH"></h2>
+      <p id="oid"></p>
       <p data-t="doneP"></p>
       <p id="eta" hidden></p>
       <a id="wa" class="btnlink go" target="_blank" rel="noopener" data-t="doneOpen"></a>
+      <a id="dcall" class="btnlink" href="tel:+966164313396" data-t="call" style="margin-top:8px"></a>
       <a id="rev" class="btnlink" target="_blank" rel="noopener" hidden data-t="review2" style="margin-top:8px"></a>
       <div class="row"><button type="button" id="again" data-t="again"></button></div>
     </div>
@@ -223,13 +248,26 @@ const MIN_ORDER = 0;
 // لتتبع الزيارات والنقرات: سجّل مجانًا في goatcounter.com واكتب اسم موقعك هنا، مثال: "turkestani". فارغ = بدون تتبع.
 const GOATCOUNTER = "";
 // إعلان في أعلى الصفحة (فارغ = لا يظهر). مثال: { ar: "عرض الخميس: …", en: "Thursday offer: …" }
-const ANNOUNCE = { ar: "نستقبل طلباتكم يوميًا من 10:30 صباحًا حتى 12:30 بعد منتصف الليل 🌹", en: "We take orders daily from 10:30 AM until 12:30 AM 🌹" };
-// وقت الوصول المتوقع يظهر بعد الإرسال (فارغ = لا يظهر). مثال: { ar: "30–45 دقيقة", en: "30–45 minutes" }
-const ETA = { ar: "", en: "" };
+// (ساعات العمل تظهر تلقائيًا في سطر الحالة، فلا داعي لتكرارها هنا)
+const ANNOUNCE = { ar: "", en: "" };
+// الوقت التقريبي يظهر بعد الإرسال حسب نوع الطلب (فارغ = لا يظهر). عدّلها حسب واقع المطبخ والمندوب.
+const ETA = { "توصيل": { ar: "30–45 دقيقة", en: "30–45 minutes" }, "استلام من المطعم": { ar: "15–20 دقيقة", en: "15–20 minutes" } };
+// أصناف «الأكثر طلبًا» في أعلى القائمة بصور كبيرة (بأسمائها في القائمة)
+const POPULAR = ["حبة دجاج شواية مع الرز", "حبة دجاج على الفحم مع الرز", "نفر قابلي لحم", "نفر مضغوط حاشي"];
 // رابط يفتح تبويب مراجعات المطعم على خرائط قوقل (يظهر زر «قيّمنا» بعد الإرسال). لو حصلت على رابط التقييم المباشر من ملف النشاط التجاري ضعه هنا.
 const REVIEW_URL = "https://www.google.com/maps/place/%D8%A7%D9%84%D8%AA%D8%B1%D9%83%D8%B3%D8%AA%D8%A7%D9%86%D9%8A+%D9%84%D9%84%D8%A8%D8%AE%D8%A7%D8%B1%D9%8A/@25.9088261,45.3480399,17z/data=!4m8!3m7!1s0x3e2ac6266631569f:0x1702248a13c24c24!8m2!3d25.9088261!4d45.3480399!9m1!1b1!16s%2Fg%2F11c2jb831q?hl=ar";
 // وصف قصير تحت اسم الصنف، مثال: "نفر كباب لحم (3 أسياخ)": { ar: "يكفي شخصين", en: "Serves 2" }
-const DESC = {};
+const DESC = {
+  "حبة دجاج شواية مع الرز": { ar: "دجاجة كاملة متبّلة بعناية، تُشوى على مهلها حتى تكتسي لونًا ذهبيًا شهيًا، وتُقدَّم على فراش من الأرز البخاري الدافئ. وليمة تجمع الأحبة.", en: "A whole seasoned chicken, slow-grilled to golden, served on warm Bukhari rice. A feast for the family." },
+  "نص دجاج شواية مع الرز": { ar: "نصف دجاجة شواية ذهبية، متبّلة ومشوية بعناية، تتوسّط طبقًا من الأرز البخاري الدافئ. وجبة متوازنة تُشبع بنكهة أصيلة.", en: "Half a golden grilled chicken on a plate of warm Bukhari rice." },
+  "ربع دجاج شواية مع الرز": { ar: "ربع دجاجة شواية طرية العصارة، متبّلة ومشوية بعناية، يرافقها أرز بخاري دافئ. لقمة خفيفة بنكهة أصيلة.", en: "A juicy quarter grilled chicken with warm Bukhari rice. A light meal." },
+  "حبة دجاج شواية سادة": { ar: "دجاجة كاملة متبّلة ومشوية حتى يكتسي جلدها لونًا ذهبيًا مقرمشًا، تُقدَّم سادة لتجمعكم على المائدة كما تحبون.", en: "A whole seasoned chicken grilled to a crisp golden skin, served plain." },
+  "نص دجاج شواية سادة": { ar: "نصف دجاجة شواية متبّلة ومشوية حتى تكتسي لونها الذهبي، تُقدَّم سادة لتكمّلوها بما تحبون من أطباقنا.", en: "Half a seasoned grilled chicken, served plain." },
+  "ربع دجاج شواية سادة": { ar: "ربع دجاجة شواية متبّلة ومشوية بعناية، يُقدَّم سادة، خيار خفيف يناسب من يرافقه بأطباقه المفضلة.", en: "A quarter grilled chicken, served plain. A light choice." },
+  "حبة دجاج على الفحم مع الرز": { ar: "دجاجة كاملة تُشوى على جمر الفحم فتكتسب نكهة مدخّنة أصيلة، تُقدَّم على أرز بخاري دافئ.", en: "A whole chicken grilled over charcoal for a smoky flavour, on warm Bukhari rice." },
+  "نفر قابلي لحم": { ar: "أرز قابلي بنكهته الأصيلة يتوّجه لحم طري مطهو على مهل.", en: "Qabli rice with its authentic flavour, topped with slow-cooked tender meat." },
+  "نفر مضغوط حاشي": { ar: "لحم حاشي طري مطهو مع الأرز بالضغط حتى يتشرّب كل النكهة.", en: "Tender camel meat pressure-cooked with rice until it soaks up every flavour." },
+};
 // أصناف غير متوفرة مؤقتًا (تظهر رمادية ولا تُطلب)، مثال: const SOLDOUT = ["حمص"];
 const SOLDOUT = [];
 // خصم أول طلب بالنسبة المئوية (0 = بدون). يُحسب على هذا الجهاز فقط (من يمسح بيانات المتصفح قد يحصل عليه مرة ثانية).
@@ -318,7 +356,8 @@ const UI = {
     name: "التركستاني للبخاري", tagline: "المجمعة · طريق الملك فهد · الأسعار شاملة القيمة المضافة",
     cur: "ر.س", search: "ابحث عن صنف…", noResults: "ما لقينا صنف بهذا الاسم.",
     review: "مراجعة الطلب", reviewBtn: (n, tot) => `مراجعة الطلب (${n}) · ${tot}`,
-    upTitle: "تبي تضيف؟", sub: "مجموع الأصناف", fee: "رسوم التوصيل", total: "الإجمالي",
+    upTitle: "أكمل وجبتك 😋", popular: "⭐ الأكثر طلبًا", addBtn: "+ أضف", orderNo: n => `رقم طلبك #${n}`, schedLbl: "موعد طلبك",
+    whenL: "⏰ المطعم مغلق الآن، متى تبي طلبك؟", whenOpen: o => `أول ما نفتح (${o})`, sub: "مجموع الأصناف", fee: "رسوم التوصيل", total: "الإجمالي",
     kind: "طريقة الاستلام", deliv: "توصيل", pickup: "استلام من المطعم",
     nameL: "الاسم", phoneL: "رقم الجوال", addrL: "العنوان (الحي والشارع وأقرب معلم)",
     locBtn: "📍 تحديد موقعي لحساب رسوم التوصيل (مطلوب)",
@@ -330,7 +369,7 @@ const UI = {
     booth: n => `جلسة رقم ${n}`, callStaff: "🔔 نداء موظف", callBill: "🧾 طلب الحساب", callWater: "💧 ماء وأغراض", wait: s => `انتظر ${s} ثانية`,
     boothHint: "اضغط الزر وسيأتيك الموظف فورًا. لطلب أكل اختر من القائمة بالأسفل.", boothDoneP: "اضغط «إرسال» داخل واتساب لإتمام الطلب، وسيصلك الموظف.",
     call: "📞 اتصل بنا", map: "📍 موقعنا", footer: "الدفع كاش عند الاستلام · يتم تأكيد الطلب عبر واتساب",
-    openNow: c => `مفتوح الآن · نقفل ${c}`, closedNow: o => `مغلق الآن · نفتح الساعة ${o}`,
+    openNow: (c, f) => `🟢 مفتوح الآن حتى ${c} · توصيل من ${f}`, closedNow: o => `🔴 مغلق الآن · اطلب مسبقًا ونجهّزه لك من ${o}`,
     delivInfo: s => `التوصيل: ${s}`, tier: (m, f) => `حتى ${m} كم ${f}`, beyond: m => `ولا يتوفر أكثر من ${m} كم`,
     minOrder: m => `الحد الأدنى لطلب التوصيل ${m}`,
     eName: "اكتب اسمك.", ePhone: "رقم الجوال غير صحيح (مثال: 0501234567).",
@@ -346,7 +385,8 @@ const UI = {
     name: "Al-Turkestani Bukhari", tagline: "Al-Majma'ah · King Fahd Rd · Prices include VAT",
     cur: "SAR", search: "Search the menu…", noResults: "No items match your search.",
     review: "Review order", reviewBtn: (n, tot) => `Review order (${n}) · ${tot}`,
-    upTitle: "Add something?", sub: "Items total", fee: "Delivery fee", total: "Total",
+    upTitle: "Complete your meal 😋", popular: "⭐ Most ordered", addBtn: "+ Add", orderNo: n => `Your order #${n}`, schedLbl: "Your order time",
+    whenL: "⏰ We're closed now. When do you want your order?", whenOpen: o => `As soon as we open (${o})`, sub: "Items total", fee: "Delivery fee", total: "Total",
     kind: "How do you want it?", deliv: "Delivery", pickup: "Pick up",
     nameL: "Name", phoneL: "Mobile number", addrL: "Address (district, street, nearest landmark)",
     locBtn: "📍 Share my location to calculate delivery (required)",
@@ -358,7 +398,7 @@ const UI = {
     booth: n => `Booth ${n}`, callStaff: "🔔 Call staff", callBill: "🧾 Ask for the bill", callWater: "💧 Water & items", wait: s => `Wait ${s}s`,
     boothHint: "Tap a button and a staff member will come right away. To order food, pick from the menu below.", boothDoneP: "Press “Send” inside WhatsApp to place the order and a staff member will bring it.",
     call: "📞 Call us", map: "📍 Our location", footer: "Cash on delivery · Order is confirmed via WhatsApp",
-    openNow: c => `Open now · closes ${c}`, closedNow: o => `Closed now · opens at ${o}`,
+    openNow: (c, f) => `🟢 Open now until ${c} · delivery from ${f}`, closedNow: o => `🔴 Closed now · pre-order and we'll prepare it from ${o}`,
     delivInfo: s => `Delivery: ${s}`, tier: (m, f) => `up to ${m} km ${f}`, beyond: m => `not available beyond ${m} km`,
     minOrder: m => `Minimum delivery order ${m}`,
     eName: "Please enter your name.", ePhone: "Invalid mobile number (e.g. 0501234567).",
@@ -409,13 +449,17 @@ const nowMin = () => {
   const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
   return (+p.find(x => x.type === "hour").value % 24) * 60 + +p.find(x => x.type === "minute").value;
 };
-const fmtT = s => { let [h, m] = s.split(":").map(Number); const pm = h >= 12; h = h % 12 || 12; return `${h}:${String(m).padStart(2, "0")} ${lang === "ar" ? (pm ? "م" : "ص") : (pm ? "PM" : "AM")}`; };
+const fmtT = (s, l = lang) => { let [h, m] = s.split(":").map(Number); const pm = h >= 12; h = h % 12 || 12; return `${h}:${String(m).padStart(2, "0")} ${l === "ar" ? (pm ? "م" : "ص") : (pm ? "PM" : "AM")}`; };
+const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+// أوقات الطلب المسبق عند الإغلاق: وقت الفتح ثم كل نصف ساعة لمدة 3 ساعات
+const slots = () => HOURS ? Array.from({ length: 7 }, (_, i) => hhmm(hm(HOURS.open) + i * 30)) : [];
 function buildMessage(c, f) { // الرسالة دائمًا بالعربية للمطعم والمندوب
   const lines = Object.values(c).filter(i => i.q).map(i => `${i.q} × ${i.name} = ${fmtAr(i.price * i.q)}`);
   const booth = f.kind === "جلسة", del = f.kind === "توصيل", sub = total(c), fee = del ? f.fee : 0, disc = f.disc || 0;
   return [
     `طلب جديد #${f.id}`,
     booth ? `النوع: جلسة عائلية رقم ${f.table}` : `النوع: ${f.kind}`,
+    f.when ? `⏰ طلب مسبق، الموعد: ${fmtT(f.when, "ar")}` : null,
     booth ? null : `الاسم: ${f.name}`,
     booth ? null : `الجوال: ${f.phone}`,
     del && f.addr ? `العنوان: ${f.addr}` : null,
@@ -437,7 +481,7 @@ async function drawReceipt(c, f) {
   const booth = f.kind === "جلسة", del = f.kind === "توصيل";
   const items = Object.values(c).filter(i => i.q), sub = total(c), fee = del ? f.fee : 0, disc = f.disc || 0;
   const time = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" }).format(new Date());
-  const info = f.bill ? [["الدفع", f.pay === "card" ? "💳 شبكة (أحضروا الجهاز)" : "💵 كاش"], f.pay === "cash" && f.cash ? ["مع الزبون", fmtAr(f.cash)] : null, f.pay === "cash" && f.cash ? ["الصرف المطلوب", fmtAr(f.change)] : null].filter(Boolean) : booth ? [] : [["الاسم", f.name], ["الجوال", f.phone], del && f.addr ? ["العنوان", f.addr] : null, del ? ["المسافة", `${f.km} كم ${f.road ? "على الطريق" : "تقديرية"}`] : null].filter(Boolean);
+  const info = f.bill ? [["الدفع", f.pay === "card" ? "💳 شبكة (أحضروا الجهاز)" : "💵 كاش"], f.pay === "cash" && f.cash ? ["مع الزبون", fmtAr(f.cash)] : null, f.pay === "cash" && f.cash ? ["الصرف المطلوب", fmtAr(f.change)] : null].filter(Boolean) : booth ? [] : [f.when ? ["⏰ طلب مسبق", fmtT(f.when, "ar")] : null, ["الاسم", f.name], ["الجوال", f.phone], del && f.addr ? ["العنوان", f.addr] : null, del ? ["المسافة", `${f.km} كم ${f.road ? "على الطريق" : "تقديرية"}`] : null].filter(Boolean);
   const sums = [["مجموع الأصناف", fmtAr(sub)], disc ? [`خصم أول طلب (${FIRST_ORDER_PCT}%)`, "-" + fmtAr(disc)] : null, del ? ["رسوم التوصيل", fmtAr(fee)] : null].filter(Boolean);
   if (sums.length === 1) sums.length = 0; // لا نكرر المجموع إذا هو نفس الإجمالي
   const W = 720, P = 40, ROW = 54, H = 300 + info.length * 42 + items.length * ROW + sums.length * 44 + 190;
@@ -487,7 +531,7 @@ async function sendReceipt(c, f) {
   if (!TG_TOKEN) return false;
   try {
     const sub = total(c) - (f.disc || 0) + (f.kind === "توصيل" ? f.fee : 0);
-    const cap = f.bill ? `🧾 جلسة ${f.table} · الحساب · ` + (f.pay === "card" ? "شبكة 💳 أحضر الجهاز" : `كاش 💵 جهّز صرف ${fmtAr(f.change || 0)}`) : (f.kind === "جلسة" ? `🍽️ جلسة ${f.table} · طلب جديد` : f.kind === "توصيل" ? `🛵 توصيل · ${f.name}` : `🛍️ استلام · ${f.name}`) + (f.bill ? "" : ` · ${fmtAr(sub)}`) +
+    const cap = f.bill ? `🧾 جلسة ${f.table} · الحساب · ` + (f.pay === "card" ? "شبكة 💳 أحضر الجهاز" : `كاش 💵 جهّز صرف ${fmtAr(f.change || 0)}`) : (f.kind === "جلسة" ? `🍽️ جلسة ${f.table} · طلب جديد` : f.kind === "توصيل" ? `🛵 توصيل · ${f.name}` : `🛍️ استلام · ${f.name}`) + (f.bill ? "" : ` · ${fmtAr(sub)}`) + (f.when ? `\n⏰ طلب مسبق: ${fmtT(f.when, "ar")}` : "") +
       (f.kind === "توصيل" ? `\nhttps://maps.google.com/?q=${f.lat},${f.lng}` : "");
     const fd = new FormData(); fd.append("chat_id", TG_CHAT); fd.append("caption", cap); fd.append("photo", await drawReceipt(c, f), "order.png");
     return (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, { method: "POST", body: fd })).ok;
@@ -551,7 +595,40 @@ function renderMenu() {
     });
     $("menu").append(sec);
   });
+  // الأكثر طلبًا: بطاقات بصور كبيرة في أول القائمة
+  const pops = POPULAR.filter(n => ITEM[n] && !SOLDOUT.includes(n));
+  if (pops.length) {
+    const p = document.createElement("div"); p.id = "pop"; p.innerHTML = `<h2></h2><div class="cards"></div>`;
+    p.querySelector("h2").textContent = t("popular");
+    pops.forEach(n => {
+      const c = document.createElement("div"); c.className = "pc";
+      c.innerHTML = `<img loading="lazy"><div class="b"><div class="nn"></div><div class="r"><span></span><button type="button"></button></div></div>`;
+      const im = c.querySelector("img"); im.src = (IMG[n] || "logo") + (IMG[n] ? ".webp" : ".png"); im.alt = nm(n);
+      c.querySelector(".nn").textContent = nm(n); c.querySelector(".r span").textContent = fmt(ITEM[n].price);
+      const b = c.querySelector("button"); b.dataset.n = n; b.onclick = () => { ITEM[n].set((cart[ITEM[n].key] ? cart[ITEM[n].key].q : 0) + 1); track("popular"); };
+      p.querySelector(".cards").append(c);
+    });
+    $("menu").prepend(p);
+    const a = document.createElement("a"); a.href = "#pop"; a.textContent = t("popular"); $("nav").prepend(a);
+  }
+  // تمييز القسم الحالي في شريط الأقسام أثناء التمرير
+  if (window.IntersectionObserver) {
+    if (renderMenu.io) renderMenu.io.disconnect();
+    renderMenu.io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const a = $("nav").querySelector(`a[href="#${e.target.id}"]`); if (!a) return;
+      $("nav").querySelectorAll("a.on").forEach(x => x.classList.remove("on")); a.classList.add("on");
+      $("nav").scrollTo({ left: a.offsetLeft - $("nav").clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
+    }), { rootMargin: "-140px 0px -65% 0px" });
+    $("menu").querySelectorAll("section, #pop").forEach(s => renderMenu.io.observe(s));
+  }
 }
+// تكبير الصورة عند الضغط عليها
+$("menu").onclick = e => {
+  const im = e.target.closest("img"); if (!im || im.classList.contains("ph")) return;
+  const z = $("zoom"); z.querySelector("img").src = im.src; z.querySelector("p").textContent = im.alt; z.showModal(); track("zoom");
+};
+$("zoom").onclick = () => $("zoom").close();
 function applyCart(saved) { // يعيد بناء حالة السلة على الصفحة المرسومة
   Object.values(saved).forEach(i => { if (ITEM[i.name] && !SOLDOUT.includes(i.name) && i.q > 0) ITEM[i.name].set(i.q); });
 }
@@ -563,6 +640,7 @@ $("q").oninput = () => {
     sec.querySelectorAll(".item").forEach(r => { const show = !x || r.dataset.s.includes(x) || sec.dataset.s.includes(x); r.classList.toggle("hide", !show); n += show; });
     sec.classList.toggle("hide", !n); if (n) any = true;
   });
+  if ($("pop")) $("pop").classList.toggle("hide", !!x);
   $("empty").classList.toggle("hide", any);
 };
 
@@ -571,6 +649,7 @@ function refresh() {
   if (typeof renderReorder === "function" && $("reorder")) renderReorder();
   $("bar").style.display = n ? "block" : "none";
   $("open").textContent = t("reviewBtn")(n, fmt(total(cart)));
+  document.querySelectorAll("#pop button[data-n]").forEach(b => { const c = cart[ITEM[b.dataset.n].key]; b.textContent = c ? `✓ ${c.q} +` : t("addBtn"); });
 }
 
 // ===== معلومات أعلى الصفحة: ساعات العمل ورسوم التوصيل =====
@@ -592,8 +671,11 @@ function renderTop() {
   if (!HOURS) { st.hidden = true; return; }
   const open = openAt(HOURS, nowMin());
   st.hidden = false; st.className = open ? "open" : "closed";
-  st.textContent = open ? t("openNow")(fmtT(HOURS.close)) : t("closedNow")(fmtT(HOURS.open));
-  $("send").disabled = !open;
+  st.textContent = open ? t("openNow")(fmtT(HOURS.close), fmt(TIERS[0][1])) : t("closedNow")(fmtT(HOURS.open));
+  // مغلق: بدل منع الطلب نعرض اختيار موعد الطلب المسبق
+  const wb = $("whenBox"), w = $("when");
+  wb.hidden = open;
+  if (!open && w.dataset.l !== lang) { w.dataset.l = lang; w.innerHTML = slots().map((s, i) => `<option value="${s}">${i ? fmtT(s) : t("whenOpen")(fmtT(s))}</option>`).join(""); }
 }
 
 // ===== اللغة =====
@@ -720,7 +802,9 @@ function renderLines() {
   // اقتراحات
   const C = $("chips"); C.innerHTML = "";
   UPSELL.filter(n => ITEM[n] && !SOLDOUT.includes(n) && !Object.values(cart).some(i => i.name === n)).forEach(n => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = `+ ${nm(n)} (${fmt(ITEM[n].price)})`;
+    const b = document.createElement("button"); b.type = "button";
+    b.innerHTML = `<img alt=""><span></span><b></b>`; b.querySelector("img").src = IMG[n] ? IMG[n] + ".webp" : "logo.png";
+    b.querySelector("span").textContent = nm(n); b.querySelector("b").textContent = "+ " + fmt(ITEM[n].price);
     b.onclick = () => { ITEM[n].set(1); afterEdit(); };
     C.append(b);
   });
@@ -775,7 +859,7 @@ $("send").onclick = () => {
   const f = { kind: kind(), src: SRC, name: $("nm").value.trim(), phone: $("ph").value.trim().replace(/[\s-]/g, ""), addr: $("ad").value.trim(), id: String(Date.now()).slice(-4) };
   if (TABLE) { f.kind = "جلسة"; f.table = TABLE; f.disc = 0; }
   else {
-    if (!openAt(HOURS, nowMin())) return $("err").textContent = t("eClosed");
+    if (!openAt(HOURS, nowMin())) f.when = $("when").value; // مغلق: طلب مسبق بالموعد المختار
     if (!f.name) return $("err").textContent = t("eName");
     if (!/^(05\d{8}|9665\d{8})$/.test(f.phone)) return $("err").textContent = t("ePhone");
     if (f.kind === "توصيل") {
@@ -790,7 +874,9 @@ $("send").onclick = () => {
   lastUrl = `https://wa.me/${TABLE ? BOOTH_WHATSAPP : WHATSAPP}?text=${encodeURIComponent(buildMessage(cart, f))}`;
   if (!TABLE) store.set("ord_last", { t: Date.now(), items: Object.values(cart).map(i => ({ name: i.name, q: i.q })) });
   $("wa").href = lastUrl; $("formBody").hidden = true; $("done").hidden = false;
-  const eta = TABLE ? "" : (ETA[lang] || ETA.ar || "").trim(); $("eta").hidden = !eta; $("eta").textContent = eta ? t("etaLbl") + ": " + eta : "";
+  $("oid").textContent = t("orderNo")(f.id);
+  const e1 = ETA[f.kind], eta = TABLE ? "" : f.when ? t("schedLbl") + ": " + fmtT(f.when) : e1 ? (f.kind === "توصيل" ? t("etaLbl") : L("جاهز للاستلام خلال", "Ready for pickup in")) + ": " + (e1[lang] || e1.ar) : "";
+  $("eta").hidden = !eta; $("eta").textContent = "⏱️ " + eta; $("dcall").hidden = !!TABLE;
   $("rev").hidden = TABLE || !REVIEW_URL; if (REVIEW_URL) $("rev").href = REVIEW_URL;
   track("send-order");
   if (TABLE) { const r = boothRec(); Object.values(cart).filter(i => i.q).forEach(i => { const o = r.items[i.name] || (r.items[i.name] = { name: i.name, price: i.price, q: 0 }); o.q += i.q; }); r.t = Date.now(); store.set("ord_booth_" + TABLE, r); }
@@ -822,6 +908,8 @@ if (location.hash === "#test") {
   console.assert(discountFor(100, true) === (FIRST_ORDER_PCT ? FIRST_ORDER_PCT : 0) && discountFor(100, false) === 0, "disc");
   const m2 = buildMessage({ a: { name: "رز بخاري", price: 10, q: 2 } }, { id: "1", kind: "استلام من المطعم", name: "س", phone: "0500000000", disc: 2 });
   console.assert(m2.includes("-2 ر.س") && m2.includes("الإجمالي: 18 ر.س"), "disc msg");
+  console.assert(buildMessage({ a: { name: "رز", price: 8, q: 1 } }, { id: "1", kind: "استلام من المطعم", name: "س", phone: "0500000000", when: "10:30" }).includes("الموعد: 10:30 ص") && slots()[0] === "10:30" && slots()[6] === "13:30", "schedule");
+  console.assert(POPULAR.every(n => ITEM[n]) && Object.keys(DESC).every(n => ITEM[n]), "popular/desc names");
   const missing = MENU.flatMap(([, , it]) => it.map(([n]) => n)).filter(n => !EN[n]); console.assert(!missing.length, "EN missing: " + missing);
   console.log("self-check done");
 }
