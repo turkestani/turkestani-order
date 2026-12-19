@@ -205,6 +205,7 @@ footer .contact a{padding:10px 16px;border:1px solid var(--line);border-radius:2
         <p class="note" id="info" style="margin-top:6px"></p>
       </div>
 
+      <p class="note" id="confirmNote" data-t="confirmNote"></p>
       <div class="err" id="err" role="alert"></div>
       <div class="row">
         <button type="button" id="back" data-t="back"></button>
@@ -358,7 +359,7 @@ const UI = {
     nameL: "الاسم", phoneL: "رقم الجوال", addrL: "العنوان (الحي والشارع وأقرب معلم)",
     locBtn: "📍 تحديد موقعي لحساب رسوم التوصيل (مطلوب)",
     back: "رجوع", send: "إرسال الطلب عبر واتساب",
-    doneH: "تم تجهيز طلبك ✅", doneP: "اضغط «إرسال» داخل واتساب لإتمام الطلب. سنؤكد لك الطلب ووقت الوصول هناك.",
+    doneH: "طلبك بانتظار تأكيدك ⏳", doneP: "اضغط «إرسال» داخل واتساب. سيتواصل معك المندوب، رد عليه بكلمة «تأكيد» ليبدأ التحضير. بدون تأكيد خلال 10 دقائق يُلغى الطلب.", confirmNote: "الطلب ملزم: لن نجهزه إلا بعد تأكيدك على واتساب.", boothDoneH: "تم تجهيز طلبك ✅",
     doneOpen: "فتح واتساب مرة ثانية", again: "طلب جديد",
     disc: "خصم أول طلب", reorder: (n, tot) => `🔁 اطلب نفس آخر طلب (${n} · ${tot})`, review2: "⭐ قيّمنا على قوقل", etaLbl: "وقت الوصول المتوقع", sold: "غير متوفر",
     install: "📲 أضف للشاشة الرئيسية", iosHint: "في سفاري: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»", callFee: "أو اتصل بنا لتأكيد الرسوم: 016 431 3396",
@@ -387,7 +388,7 @@ const UI = {
     nameL: "Name", phoneL: "Mobile number", addrL: "Address (district, street, nearest landmark)",
     locBtn: "📍 Share my location to calculate delivery (required)",
     back: "Back", send: "Send order via WhatsApp",
-    doneH: "Your order is ready ✅", doneP: "Press “Send” inside WhatsApp to place the order. We'll confirm the order and arrival time there.",
+    doneH: "Your order is waiting for your confirmation ⏳", doneP: "Press “Send” inside WhatsApp. Our driver will contact you: reply “تأكيد” (confirm) so we start preparing. Without confirmation within 10 minutes the order is cancelled.", confirmNote: "Orders are binding: we only prepare it after you confirm on WhatsApp.", boothDoneH: "Your order is ready ✅",
     doneOpen: "Open WhatsApp again", again: "New order",
     disc: "First-order discount", reorder: (n, tot) => `🔁 Reorder last order (${n} · ${tot})`, review2: "⭐ Rate us on Google", etaLbl: "Estimated arrival", sold: "Unavailable",
     install: "📲 Add to home screen", iosHint: "In Safari: tap Share, then “Add to Home Screen”", callFee: "Or call us to confirm the fee: 016 431 3396",
@@ -464,6 +465,7 @@ function buildMessage(c, f) { // الرسالة دائمًا بالعربية ل
     del ? `رسوم التوصيل: ${fmtAr(fee)} (المسافة ${f.km} كم ${f.road ? "على الطريق" : "تقديرية"})` : null,
     `الإجمالي: ${fmtAr(sub - disc + fee)} (شامل الضريبة)`,
     booth ? "الدفع: عند الحساب" : "الدفع: كاش عند الاستلام",
+    booth ? null : "⚠️ طلب معلّق: لا يُجهَّز إلا بعد رد الزبون بكلمة «تأكيد» (المهلة 10 دقائق، وإلا يُلغى).",
     f.src ? `المصدر: ${f.src}` : null,
   ].filter(Boolean).join("\n");
 }
@@ -729,7 +731,7 @@ function applyBoothUI() {
   if (!TABLE) return;
   $("booth").hidden = false; $("boothTitle").textContent = t("booth")(TABLE); $("boothHint").textContent = t("boothHint");
   document.querySelectorAll('[data-t="kind"], .seg, label[for="nm"], #nm, label[for="ph"], #ph, #addrBox').forEach(e => e.hidden = true);
-  const dp = document.querySelector('#done p[data-t="doneP"]'); if (dp) dp.textContent = t("boothDoneP");
+  const dp = document.querySelector('#done p[data-t="doneP"]'); if (dp) dp.textContent = t("boothDoneP"); const dh = document.querySelector('#done h2'); if (dh) dh.textContent = t("boothDoneH"); $("confirmNote").hidden = true;
   updateCallButtons();
 }
 // ===== طلب الحساب: فاتورة الجلسة + شبكة/كاش =====
