@@ -218,6 +218,7 @@ footer .contact a{padding:10px 16px;border:1px solid var(--line);border-radius:2
       <p data-t="doneP"></p>
       <p id="eta" hidden></p>
       <a id="wa" class="btnlink go" target="_blank" rel="noopener" data-t="doneOpen"></a>
+      <a id="shareImg" class="btnlink" href="#" hidden data-t="shareImg" style="margin-top:8px"></a>
       <a id="dcall" class="btnlink" href="tel:+966164313396" data-t="call" style="margin-top:8px"></a>
       <a id="rev" class="btnlink" target="_blank" rel="noopener" hidden data-t="review2" style="margin-top:8px"></a>
       <div class="row"><button type="button" id="again" data-t="again"></button></div>
@@ -360,7 +361,7 @@ const UI = {
     locBtn: "📍 تحديد موقعي لحساب رسوم التوصيل (مطلوب)",
     back: "رجوع", send: "إرسال الطلب عبر واتساب",
     doneH: "طلبك بانتظار تأكيدك ⏳", doneP: "اضغط «إرسال» داخل واتساب. سيتواصل معك المندوب، رد عليه بكلمة «تأكيد» ليبدأ التحضير. بدون تأكيد خلال 10 دقائق يُلغى الطلب. لإلغاء الطلب اكتب «إلغاء» في واتساب.", confirmNote: "الطلب ملزم: لن نجهزه إلا بعد تأكيدك على واتساب.", boothDoneH: "تم تجهيز طلبك ✅",
-    doneOpen: "فتح واتساب مرة ثانية", again: "طلب جديد",
+    doneOpen: "فتح واتساب مرة ثانية", shareImg: "مشاركة الطلب كصورة", again: "طلب جديد",
     disc: "خصم أول طلب", reorder: (n, tot) => `🔁 اطلب نفس آخر طلب (${n} · ${tot})`, review2: "⭐ قيّمنا على قوقل", etaLbl: "وقت الوصول المتوقع", sold: "غير متوفر",
     install: "📲 أضف للشاشة الرئيسية", iosHint: "في سفاري: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»", callFee: "أو اتصل بنا لتأكيد الرسوم: 016 431 3396",
     booth: n => `جلسة رقم ${n}`, callStaff: "🔔 نداء موظف", callBill: "🧾 طلب الحساب", callWater: "💧 ماء وأغراض", wait: s => `انتظر ${s} ثانية`,
@@ -389,7 +390,7 @@ const UI = {
     locBtn: "📍 Share my location to calculate delivery (required)",
     back: "Back", send: "Send order via WhatsApp",
     doneH: "Your order is waiting for your confirmation ⏳", doneP: "Press “Send” inside WhatsApp. Our driver will contact you: reply “تأكيد” (confirm) so we start preparing. Without confirmation within 10 minutes the order is cancelled. To cancel, write “إلغاء” (cancel) on WhatsApp.", confirmNote: "Orders are binding: we only prepare it after you confirm on WhatsApp.", boothDoneH: "Your order is ready ✅",
-    doneOpen: "Open WhatsApp again", again: "New order",
+    doneOpen: "Open WhatsApp again", shareImg: "Share order as image", again: "New order",
     disc: "First-order discount", reorder: (n, tot) => `🔁 Reorder last order (${n} · ${tot})`, review2: "⭐ Rate us on Google", etaLbl: "Estimated arrival", sold: "Unavailable",
     install: "📲 Add to home screen", iosHint: "In Safari: tap Share, then “Add to Home Screen”", callFee: "Or call us to confirm the fee: 016 431 3396",
     booth: n => `Booth ${n}`, callStaff: "🔔 Call staff", callBill: "🧾 Ask for the bill", callWater: "💧 Water & items", wait: s => `Wait ${s}s`,
@@ -448,26 +449,29 @@ const nowMin = () => {
 };
 const fmtT = (s, l = lang) => { let [h, m] = s.split(":").map(Number); const pm = h >= 12; h = h % 12 || 12; return `${h}:${String(m).padStart(2, "0")} ${l === "ar" ? (pm ? "م" : "ص") : (pm ? "PM" : "AM")}`; };
 function buildMessage(c, f) { // الرسالة دائمًا بالعربية للمطعم والمندوب
-  const lines = Object.values(c).filter(i => i.q).map(i => `${i.q} × ${i.name} = ${fmtAr(i.price * i.q)}`);
   const booth = f.kind === "جلسة", del = f.kind === "توصيل", sub = total(c), fee = del ? f.fee : 0, disc = f.disc || 0;
+  const L1 = (k, v) => `*${k}:* ${v}`;
   return [
-    `طلب جديد #${f.id}`,
-    booth ? `النوع: جلسة عائلية رقم ${f.table}` : `النوع: ${f.kind}`,
-    booth ? null : `الاسم: ${f.name}`,
-    booth ? null : `الجوال: ${f.phone}`,
-    del && f.addr ? `العنوان: ${f.addr}` : null,
-    del ? `الموقع: https://maps.google.com/?q=${f.lat},${f.lng}` : null,
-    "-----",
-    ...lines,
-    "-----",
-    `مجموع الأصناف: ${fmtAr(sub)}`,
+    `*طلب جديد #${f.id}*`,
+    "",
+    L1("النوع", booth ? `جلسة عائلية رقم ${f.table}` : f.kind),
+    booth ? null : L1("الاسم", f.name),
+    booth ? null : L1("الجوال", f.phone),
+    del && f.addr ? L1("العنوان", f.addr) : null,
+    del ? L1("الموقع", `https://maps.google.com/?q=${f.lat},${f.lng}`) : null,
+    "",
+    "*الأصناف*",
+    ...Object.values(c).filter(i => i.q).map(i => `• ${i.q} × ${i.name}  (${fmtAr(i.price * i.q)})`),
+    "",
+    disc || del ? `المجموع: ${fmtAr(sub)}` : null,
     disc ? `خصم أول طلب (${FIRST_ORDER_PCT}%): -${fmtAr(disc)}` : null,
-    del ? `رسوم التوصيل: ${fmtAr(fee)} (المسافة ${f.km} كم ${f.road ? "على الطريق" : "تقديرية"})` : null,
-    `الإجمالي: ${fmtAr(sub - disc + fee)} (شامل الضريبة)`,
-    booth ? "الدفع: عند الحساب" : "الدفع: كاش عند الاستلام",
-    booth ? null : "*تنبيه* طلب معلّق: لا يُجهَّز إلا بعد رد الزبون بكلمة «تأكيد» (المهلة 10 دقائق، وإلا يُلغى).",
-    f.src ? `المصدر: ${f.src}` : null,
-  ].filter(Boolean).join("\n");
+    del ? `التوصيل: ${fmtAr(fee)} (${f.km} كم ${f.road ? "على الطريق" : "تقديرية"})` : null,
+    `*الإجمالي: ${fmtAr(sub - disc + fee)}* (شامل الضريبة)`,
+    L1("الدفع", booth ? "عند الحساب" : "كاش عند الاستلام"),
+    f.src ? L1("المصدر", f.src) : null,
+    booth ? null : "",
+    booth ? null : "*تنبيه:* طلب معلّق، لا يُجهَّز إلا بعد رد الزبون بكلمة «تأكيد» (المهلة 10 دقائق، وإلا يُلغى).",
+  ].filter(x => x !== null).join("\n");
 }
 // إيصال مصوّر (صورة PNG) يُرسل لتيليجرام: شعار، نوع الطلب، أصناف، إجمالي
 async function drawReceipt(c, f) {
@@ -475,10 +479,10 @@ async function drawReceipt(c, f) {
   const booth = f.kind === "جلسة", del = f.kind === "توصيل";
   const items = Object.values(c).filter(i => i.q), sub = total(c), fee = del ? f.fee : 0, disc = f.disc || 0;
   const time = new Intl.DateTimeFormat("ar-SA", { timeZone: "Asia/Riyadh", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" }).format(new Date());
-  const info = f.bill ? [["الدفع", f.pay === "card" ? "💳 شبكة (أحضروا الجهاز)" : "💵 كاش"], f.pay === "cash" && f.cash ? ["مع الزبون", fmtAr(f.cash)] : null, f.pay === "cash" && f.cash ? ["الصرف المطلوب", fmtAr(f.change)] : null].filter(Boolean) : booth ? [] : [["الاسم", f.name], ["الجوال", f.phone], del && f.addr ? ["العنوان", f.addr] : null, del ? ["المسافة", `${f.km} كم ${f.road ? "على الطريق" : "تقديرية"}`] : null].filter(Boolean);
+  const info = f.bill ? [["الدفع", f.pay === "card" ? "شبكة (أحضروا الجهاز)" : "كاش"], f.pay === "cash" && f.cash ? ["مع الزبون", fmtAr(f.cash)] : null, f.pay === "cash" && f.cash ? ["الصرف المطلوب", fmtAr(f.change)] : null].filter(Boolean) : booth ? [] : [["الاسم", f.name], ["الجوال", f.phone], del && f.addr ? ["العنوان", f.addr] : null, del ? ["المسافة", `${f.km} كم ${f.road ? "على الطريق" : "تقديرية"}`] : null].filter(Boolean);
   const sums = [["مجموع الأصناف", fmtAr(sub)], disc ? [`خصم أول طلب (${FIRST_ORDER_PCT}%)`, "-" + fmtAr(disc)] : null, del ? ["رسوم التوصيل", fmtAr(fee)] : null].filter(Boolean);
   if (sums.length === 1) sums.length = 0; // لا نكرر المجموع إذا هو نفس الإجمالي
-  const W = 720, P = 40, ROW = 54, H = 300 + info.length * 42 + items.length * ROW + sums.length * 44 + 190;
+  const W = 720, P = 40, ROW = 54, H = 522 + info.length * 42 + (info.length ? 22 : 0) + items.length * ROW + sums.length * 44 + (booth || f.bill ? 76 : 132);
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d"); x.direction = "rtl";
   const logo = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = "logo.png"; });
@@ -516,8 +520,9 @@ async function drawReceipt(c, f) {
   x.fillStyle = "#fbeee8"; x.beginPath(); x.roundRect(P - 10, y - 6, W - 2 * P + 20, 76, 14); x.fill();
   txt("الإجمالي", W - P, y + 46, { w: 800, s: 32, c: BR }); txt(fmtAr(sub - disc + fee), P, y + 46, { a: "left", w: 800, s: 38, c: BR });
   y += 104;
-  txt(f.bill ? "🧾 الإجمالي حسب طلبات الجلسة من الصفحة" : booth ? "💳 الدفع عند الحساب" : "💳 الدفع كاش عند الاستلام", W / 2, y, { a: "center", s: 24 });
+  txt(f.bill ? "الإجمالي حسب طلبات الجلسة من الصفحة" : booth ? "الدفع عند الحساب" : "الدفع: كاش عند الاستلام", W / 2, y, { a: "center", w: 600, s: 24 });
   txt("الأسعار شاملة ضريبة القيمة المضافة", W / 2, y + 36, { a: "center", s: 20, c: MUTE });
+  if (!booth && !f.bill) { x.fillStyle = "#fff4d6"; x.beginPath(); x.roundRect(P, y + 62, W - 2 * P, 40, 10); x.fill(); txt("بانتظار تأكيد الزبون · رد «تأكيد» خلال 10 دقائق", W / 2, y + 90, { a: "center", w: 700, s: 22, c: "#8a5a00" }); }
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
 // يرسل الإيصال صورةً لتيليجرام مع عنوان نصي يظهر في الإشعار؛ يرجع true عند النجاح
@@ -525,8 +530,8 @@ async function sendReceipt(c, f) {
   if (!TG_TOKEN) return false;
   try {
     const sub = total(c) - (f.disc || 0) + (f.kind === "توصيل" ? f.fee : 0);
-    const cap = f.bill ? `🧾 جلسة ${f.table} · الحساب · ` + (f.pay === "card" ? "شبكة 💳 أحضر الجهاز" : `كاش 💵 جهّز صرف ${fmtAr(f.change || 0)}`) : (f.kind === "جلسة" ? `🍽️ جلسة ${f.table} · طلب جديد` : f.kind === "توصيل" ? `🛵 توصيل · ${f.name}` : `🛍️ استلام · ${f.name}`) + (f.bill ? "" : ` · ${fmtAr(sub)}`) +
-      (f.kind === "توصيل" ? `\nhttps://maps.google.com/?q=${f.lat},${f.lng}` : "");
+    const cap = f.bill ? `🧾 جلسة ${f.table} · الحساب · ` + (f.pay === "card" ? "شبكة 💳 أحضر الجهاز" : `كاش 💵 جهّز صرف ${fmtAr(f.change || 0)}`) : (f.kind === "جلسة" ? `🍽️ جلسة ${f.table} · طلب جديد · ${fmtAr(sub)}` : (f.kind === "توصيل" ? "🛵 توصيل" : "🛍️ استلام") + ` #${f.id} · ${fmtAr(sub)}\n${f.name} · ${f.phone}` +
+      (f.kind === "توصيل" ? `\n${f.km} كم · https://maps.google.com/?q=${f.lat},${f.lng}` : "") + "\n⏳ بانتظار تأكيد الزبون");
     const fd = new FormData(); fd.append("chat_id", TG_CHAT); fd.append("caption", cap); fd.append("photo", await drawReceipt(c, f), "order.png");
     return (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, { method: "POST", body: fd })).ok;
   } catch (e) { return false; }
@@ -772,7 +777,7 @@ if (TABLE) setInterval(updateCallButtons, 1000);
 
 // ===== مراجعة وإرسال =====
 let loc = null; // {lat, lng, km, road, fee}
-let lastUrl = "";
+let lastUrl = "", lastRec = null;
 const kind = () => TABLE ? "جلسة" : document.querySelector('input[name=kind]:checked').value;
 const setDist = (tx, bad, call) => {
   const d = $("dist"); d.textContent = tx; d.classList.toggle("bad", !!bad);
@@ -846,6 +851,14 @@ $("loc").onclick = () => {
     renderTotals();
   }, () => setDist(t("geoFail"), true, true), { enableHighAccuracy: true, timeout: 15000 });
 };
+$("shareImg").onclick = async e => {
+  e.preventDefault(); if (!lastRec) return;
+  try {
+    const file = new File([await lastRec.blob], `order-${lastRec.id}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], text: lastRec.text });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); // احتياط: تنزيل الصورة
+  } catch (err) {}
+};
 $("send").onclick = () => {
   const f = { kind: kind(), src: SRC, name: $("nm").value.trim(), phone: $("ph").value.trim().replace(/[\s-]/g, ""), addr: $("ad").value.trim(), id: String(Date.now()).slice(-4) };
   if (TABLE) { f.kind = "جلسة"; f.table = TABLE; f.disc = 0; }
@@ -865,6 +878,7 @@ $("send").onclick = () => {
   lastUrl = `https://wa.me/${TABLE ? BOOTH_WHATSAPP : WHATSAPP}?text=${encodeURIComponent(buildMessage(cart, f))}`;
   if (!TABLE) store.set("ord_last", { t: Date.now(), items: Object.values(cart).map(i => ({ name: i.name, q: i.q })) });
   $("wa").href = lastUrl; $("formBody").hidden = true; $("done").hidden = false;
+  lastRec = { id: f.id, blob: drawReceipt(JSON.parse(JSON.stringify(cart)), f), text: buildMessage(cart, f) }; $("shareImg").hidden = !!TABLE;
   $("oid").textContent = t("orderNo")(f.id);
   const e1 = ETA[f.kind], eta = TABLE ? "" : e1 ? (f.kind === "توصيل" ? t("etaLbl") : L("جاهز للاستلام خلال", "Ready for pickup in")) + ": " + (e1[lang] || e1.ar) : "";
   $("eta").hidden = !eta; $("eta").textContent = "⏱️ " + eta; $("dcall").hidden = !!TABLE;
